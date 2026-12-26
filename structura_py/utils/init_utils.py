@@ -1,5 +1,5 @@
 import os
-from typing import Dict, List, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import yaml
 from inquirer import prompt
@@ -18,7 +18,7 @@ from .file_utils import (
 )
 
 
-def project_prompt_builder():
+def project_prompt_builder() -> Tuple[Optional[ProjectModel], Optional[str]]:
     prompt_data = []
     prompt_data.append(
         input_prompt(field="project_name", message="Project Name", default="my_project")
@@ -69,7 +69,9 @@ def project_prompt_builder():
         return None, str(e)
 
 
-def print_folder_structure(folder_structure: Union[Dict, List], indent: int = 0):
+def print_folder_structure(
+    folder_structure: Union[Dict[str, Any], List[Any]], indent: int = 0
+) -> None:
     if isinstance(folder_structure, list):
         for item in folder_structure:
             if isinstance(item, str):
@@ -92,7 +94,7 @@ def print_folder_structure(folder_structure: Union[Dict, List], indent: int = 0)
                 print_folder_structure(subfolders, indent + 1)
 
 
-def load_structure_from_architecture(project: ProjectModel):
+def load_structure_from_architecture(project: ProjectModel) -> None:
     file_name = f"{project.architecture.lower()}.yaml"
     file_path = os.path.join(os.path.dirname(__file__), "..", "templates", file_name)
     with open(file_path) as file:

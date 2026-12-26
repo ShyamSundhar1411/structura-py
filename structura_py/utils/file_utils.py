@@ -1,5 +1,5 @@
 import os
-from typing import Optional, Union
+from typing import Any, Optional, Union
 
 import yaml
 
@@ -9,7 +9,11 @@ from structura_py.models.project_model import ProjectModel
 from .cmd_utils import log_message
 
 
-def create_folders(base_path: str, folder_structure: Union[str, list], indent: int = 0):
+def create_folders(
+    base_path: str,
+    folder_structure: Union[str, list[Any], dict[str, Any]],
+    indent: int = 0,
+) -> None:
     if isinstance(folder_structure, list):
         for item in folder_structure:
             if isinstance(item, str):
@@ -40,7 +44,7 @@ def create_folders(base_path: str, folder_structure: Union[str, list], indent: i
 
 def create_files_from_dependencies(
     project: ProjectModel, dependencies: DependencyModel
-):
+) -> None:
     app_path = project.get_app_path()
     for folder, file_content in dependencies.content.items():
         if folder == "root":
@@ -59,7 +63,7 @@ def create_files_from_dependencies(
                 log_message(f"⚠️ Error creating file {file_path}: {e}", level="ERROR")
 
 
-def create_initial_broiler_plate(project: ProjectModel):
+def create_initial_broiler_plate(project: ProjectModel) -> None:
     log_message("Creating initial boilerplate...", show_loader=True)
     file_name = "initial_structure.yaml"
     file_path = os.path.join(os.path.dirname(__file__), "..", "templates", file_name)
@@ -92,7 +96,7 @@ def create_files_for_server(project: ProjectModel) -> Optional[DependencyModel]:
     return server_dependency_data
 
 
-def create_file(base_path: str, file_name: str, content: str):
+def create_file(base_path: str, file_name: str, content: str) -> None:
     try:
         file_path = os.path.join(base_path, file_name)
         with open(file_path, "w") as file:

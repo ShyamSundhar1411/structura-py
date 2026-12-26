@@ -1,6 +1,7 @@
 import os
 import subprocess
 import time
+from collections.abc import Callable
 
 import yaml
 from rich.console import Console
@@ -16,7 +17,7 @@ def log_message(
     level: str = "INFO",
     show_loader: bool = False,
     task_name: str = "",
-    action_func=None,
+    action_func: Callable[[], object] | None = None,
 ) -> None:
     """Log a message to the console using rich with different styles based on level.
     Optionally display a loader while performing a task."""
@@ -37,7 +38,7 @@ def log_message(
         loader(task_name, action_func)
 
 
-def loader(task_name: str, action_func) -> None:
+def loader(task_name: str, action_func: Callable[[], object]) -> None:
     """Show a loading spinner while executing a task"""
     with console.status(f"[bold green]Running {task_name}...[/bold green]"):
         action_func()
@@ -144,12 +145,13 @@ def initialize_env_manager(project: ProjectModel) -> None:
                     task_name="Setup",
                     action_func=lambda: run_subprocess(processed_setup_command, path),
                 )
-            if env_model.post_install:
+            post_install = env_model.post_install
+            if post_install:
                 log_message(
                     "Running post_install command...",
                     show_loader=True,
                     task_name="Post-install",
-                    action_func=lambda: run_subprocess(env_model.post_install, path),
+                    action_func=lambda: run_subprocess(post_install, path),
                 )
 
             log_message(f"✅ {env_model.name} initialized.", level="SUCCESS")
