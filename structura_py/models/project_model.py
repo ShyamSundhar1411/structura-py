@@ -4,7 +4,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-SERVER_CHOICES = {
+Server = Literal["Flask", "FastAPI", "None"]
+
+SERVER_CHOICES: dict[str, Server] = {
     "Flask": "Flask",
     "FastAPI": "FastAPI",
     "None": "None",
@@ -28,17 +30,15 @@ class ProjectModel(BaseModel):
     env_manager: Literal["uv", "Poetry", "Pipenv", "venv", "None"] = Field(
         ..., description="Environment Manager"
     )
-    server: Literal["Flask", "FastAPI", "None"] = Field(
-        ..., description="Server Framework"
-    )
+    server: Server = Field(..., description="Server Framework")
 
     @field_validator("path")
-    def validate_path(cls, value):
+    def validate_path(cls, value: str) -> str:
         """Ensure the path is valid (absolute or relative) and return the absolute path."""
         return os.path.abspath(value)
 
     @field_validator("name")
-    def validate_name(cls, value):
+    def validate_name(cls, value: str) -> str:
         """Ensure the project name is valid and does not use reserved folder names."""
         if value in INVALID_NAMES:
             raise ValueError(
@@ -53,7 +53,7 @@ class ProjectModel(BaseModel):
         return value
 
     @classmethod
-    def map_server_choice(cls, user_input: str) -> str:
+    def map_server_choice(cls, user_input: str) -> Server:
         """Convert emoji-based user input into valid server values."""
         return SERVER_CHOICES.get(user_input, "None")
 

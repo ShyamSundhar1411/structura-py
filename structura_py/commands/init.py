@@ -12,11 +12,11 @@ init_app = typer.Typer()
 
 
 @init_app.command()
-def init():
+def init() -> None:
     project, error = project_prompt_builder()
-    if error:
+    if project is None:
         log_message("❌ Error: Invalid project data")
-        log_message(error)
+        log_message(error or "")
         os._exit(1)
     load_structure_from_architecture(project)
     log_message("✅ Project initialized Successfully")
