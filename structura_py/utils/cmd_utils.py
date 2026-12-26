@@ -51,6 +51,9 @@ def long_running_task() -> None:
 
 def run_subprocess(command: str, cwd: str) -> None:
     """Wrapper function to run a subprocess command"""
+    # The commands come from the bundled templates and chain steps with &&,
+    # so they need a shell.
+    # nosemgrep: python.lang.security.audit.subprocess-shell-true.subprocess-shell-true
     subprocess.run(command, shell=True, cwd=cwd, check=True)
 
 
